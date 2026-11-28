@@ -13,9 +13,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from flask import Flask, jsonify, request  # noqa: E402
 
 from sachcheck import factcheck_api, image_check, text_check  # noqa: E402
+from sachcheck.whatsapp_bot import whatsapp_bp  # noqa: E402
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB uploads
+app.register_blueprint(whatsapp_bp)
 
 PAGE = """<!doctype html>
 <html lang="hi"><head><meta charset="utf-8">
