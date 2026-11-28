@@ -64,6 +64,20 @@ python app.py
 
 Text paste karo ya photo upload karo — verdict, match score, source aur link milega.
 
+## WhatsApp bot
+
+Bot ka code taiyaar hai — user number par forward bheje, bot verdict bhejega.
+Setup (Twilio Sandbox ya Meta Cloud API + free hosting): [docs/whatsapp-setup.md](docs/whatsapp-setup.md)
+
+```bash
+# Local test — Twilio jaisa message simulate karo
+curl -X POST http://127.0.0.1:5000/whatsapp \
+  -d "Body=Government Announces Nationwide Crackdown on Fraudulent Hindu Godmen"
+```
+
+Account (Twilio/Meta) aur server deploy tumhe karna hoga — code kuchh bhi
+khud se create nahi karta.
+
 ## Google Fact Check API key (free, 2 minute)
 
 1. https://console.cloud.google.com/apis/credentials par jao
@@ -76,7 +90,7 @@ Text paste karo ya photo upload karo — verdict, match score, source aur link m
 
 ## Roadmap
 
-- [ ] WhatsApp bot (user forward kare, bot jawab de)
+- [x] WhatsApp bot (code + setup guide taiyaar — Twilio/Meta account aur deploy tumhe karna hai)
 - [ ] Hindi/Hinglish coverage badhao (abhi seed data me sirf ~286 Hindi records hain)
 - [ ] Fact-check articles se fake-image hash database banao
 - [ ] Browser extension — kisi bhi page par claim select karke check karo
