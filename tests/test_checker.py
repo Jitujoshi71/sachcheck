@@ -85,5 +85,51 @@ class TestImageChecker(unittest.TestCase):
         self.assertEqual(res["verdict"], "unknown")
 
 
+class TestWhatsAppWebhook(unittest.TestCase):
+    """Webhook tests — no real WhatsApp needed, Flask test client only."""
+
+    @classmethod
+    def setUpClass(cls):
+        _ensure_seed()
+        import app as webapp  # noqa: E402
+
+        cls.client = webapp.app.test_client()
+
+    def test_twilio_false_claim(self):
+        claim = _ensure_seed()[10]["claim"]
+        res = self.client.post("/whatsapp", data={"Body": claim + " " + _ensure_seed()[10]["text"][:200]})
+        self.assertEqual(res.status_code, 200)
+        self.assertIn(b"FALSE", res.data)
+
+    def test_twilio_unknown_message(self):
+        res = self.client.post(
+            "/whatsapp",
+            data={"Body": "Kal subah mere ghar ke paas wali dukaan par taaze samose mil rahe the."},
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertIn(b"UNKNOWN", res.data)
+
+    def test_twilio_empty_body(self):
+        res = self.client.post("/whatsapp", data={})
+        self.assertEqual(res.status_code, 200)
+        self.assertIn(b"Namaste", res.data)
+
+    def test_meta_verification_ok(self):
+        import os
+
+        os.environ["WHATSAPP_VERIFY_TOKEN"] = "test-token"
+        res = self.client.get(
+            "/whatsapp?hub.mode=subscribe&hub.verify_token=test-token&hub.challenge=abc123"
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.data, b"abc123")
+
+    def test_meta_verification_wrong_token(self):
+        res = self.client.get(
+            "/whatsapp?hub.mode=subscribe&hub.verify_token=galat&hub.challenge=abc123"
+        )
+        self.assertEqual(res.status_code, 403)
+
+
 if __name__ == "__main__":
     unittest.main()
